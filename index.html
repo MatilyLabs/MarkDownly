@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>MarkDownly - A MD viewer &amp; editor</title>
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="file-actions" aria-label="File actions">
+        <button id="new-file" type="button" title="New (Ctrl+N)">New</button>
+        <button id="open-file" type="button" title="Open (Ctrl+O)">Open</button>
+        <button id="save-file" type="button" title="Save (Ctrl+S)">Save</button>
+        <button id="save-as" type="button" title="Save As (Ctrl+Shift+S)">Save As</button>
+      </div>
+      <div id="file-name" class="file-name">Untitled.md</div>
+      <div class="view-actions" role="group" aria-label="Document view">
+        <button id="mode-source" data-mode="source" type="button" aria-pressed="false">Source</button>
+        <button id="mode-split" data-mode="split" type="button" aria-pressed="true">Split</button>
+        <button id="mode-read" data-mode="read" type="button" aria-pressed="false">Read</button>
+      </div>
+      <div class="window-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
+          <svg class="theme-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 10.1A6.1 6.1 0 0 1 5.9 2.3 6.1 6.1 0 1 0 13.7 10.1Z"/></svg>
+          <svg class="theme-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.3v1.4m0 10.6v1.4M1.3 8h1.4m10.6 0h1.4M3.3 3.3l1 1m7.4 7.4 1 1m0-9.4-1 1m-7.4 7.4-1 1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" data-mode="split">
+      <nav class="outline-pane" aria-label="Document outline">
+        <div class="pane-bar outline-bar">
+          <h2 class="pane-heading" id="outline-heading">Outline</h2>
+          <button id="outline-toggle" class="icon-button" type="button" aria-label="Collapse outline" title="Collapse outline" aria-expanded="true" aria-controls="outline">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.4"/><path d="M6.5 3v10m4-7-1.6 2 1.6 2"/></svg>
+          </button>
+        </div>
+        <ol id="outline" class="outline"></ol>
+      </nav>
+      <div class="document">
+        <div class="panes">
+          <section class="editor-pane" aria-labelledby="editor-heading">
+            <div class="pane-bar editor-bar">
+              <h2 class="pane-heading" id="editor-heading">Markdown</h2>
+              <div class="source-tools" role="group" aria-label="Source editor tools">
+                <button id="insert-open" class="tool-button" type="button" popovertarget="insert-menu" aria-label="Insert Markdown" aria-haspopup="menu" title="Insert Markdown">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.3v9.4M3.3 8h9.4"/></svg><span>Insert</span>
+                </button>
+                <button id="find-text" class="tool-button" type="button" aria-label="Find and replace" title="Find and replace (Ctrl+F)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="3.8"/><path d="m9.6 9.6 3.1 3.1"/></svg><span>Find</span>
+                </button>
+                <button id="preferences-open" class="icon-button" type="button" aria-label="Editor options" title="Editor options">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.3 4h5.3m2.8 0h3.3M2.3 8h2.2m2.8 0h6.4m-11.4 4h7.4m2.8 0h1.2"/><circle cx="9" cy="4" r="1.4"/><circle cx="5.9" cy="8" r="1.4"/><circle cx="11.1" cy="12" r="1.4"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="formatting-bar" id="formatting-bar" role="toolbar" aria-label="Markdown formatting">
+              <div class="format-group" role="group" aria-label="Headings">
+                <button type="button" class="format-control heading-control" data-format="heading" aria-label="Heading 1" aria-pressed="false" title="Heading 1">H<sub>1</sub></button>
+                <button type="button" class="format-control heading-control" data-format="heading-2" aria-label="Heading 2" aria-pressed="false" title="Heading 2">H<sub>2</sub></button>
+                <button type="button" class="format-control heading-control" data-format="heading-3" aria-label="Heading 3" aria-pressed="false" title="Heading 3">H<sub>3</sub></button>
+              </div>
+              <div class="format-group" role="group" aria-label="Text formatting">
+                <button type="button" class="format-control format-bold" data-format="bold" aria-label="Bold" aria-pressed="false" title="Bold (Ctrl+B)">B</button>
+                <button type="button" class="format-control format-italic" data-format="italic" aria-label="Italic" aria-pressed="false" title="Italic (Ctrl+I)">I</button>
+                <button type="button" class="format-control format-strike" data-format="strike" aria-label="Strikethrough" aria-pressed="false" title="Strikethrough">S</button>
+              </div>
+              <div class="format-group" role="group" aria-label="Lists and quotes">
+                <button type="button" class="format-control" data-format="bullet" aria-label="Bulleted list" aria-pressed="false" title="Bulleted list">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h7m-7 4h7m-7 4h7M3 4h.1M3 8h.1M3 12h.1"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="ordered" aria-label="Numbered list" aria-pressed="false" title="Numbered list">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 4h6m-6 4h6m-6 4h6M3 3l.8-.7v3M3 9h1.3l-1.5 2.2H4.5"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="task" aria-label="Task list" aria-pressed="false" title="Task list">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 4 1 1L5.4 3m1.6 1h6M2.5 8l1 1 1.9-2M7 8h6m-6 4h6"/><rect x="2.4" y="10.9" width="2.4" height="2.4" rx=".35"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="quote" aria-label="Block quote" aria-pressed="false" title="Block quote">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10m3-8h7m-7 3h7m-7 3h5"/></svg>
+                </button>
+              </div>
+              <div class="format-group" role="group" aria-label="Code and media">
+                <button type="button" class="format-control" data-format="inline" aria-label="Inline code" aria-pressed="false" title="Inline code">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.3 4.5-3.4 3.5 3.4 3.5m5.4-7 3.4 3.5-3.4 3.5"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="fence" aria-label="Code block" title="Code block">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.1" y="3" width="11.8" height="10" rx="1.3"/><path d="m5.2 6 2 2-2 2m3.5 0h2"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="link" aria-label="Insert link" title="Insert link (Ctrl+K)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 9.9 4-3.8M6.2 11.5l-1.1 1a2.3 2.3 0 0 1-3.3-3.1l2.4-2.3m5.6-2.6 1.1-1a2.3 2.3 0 0 1 3.3 3.1l-2.4 2.3"/></svg>
+                </button>
+                <button type="button" class="format-control" data-format="attach" aria-label="Attach image" title="Attach image">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.1" y="2.6" width="11.8" height="10.8" rx="1.3"/><circle cx="5.4" cy="5.8" r="1"/><path d="m2.5 11.7 3.4-3 2.1 1.7L11 7.1l2.6 2.6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="editor"></div>
+          </section>
+          <section class="preview-pane" aria-labelledby="preview-heading">
+            <div class="pane-bar"><h2 class="pane-heading" id="preview-heading">Preview</h2></div>
+            <div id="preview" tabindex="0" aria-label="Rendered Markdown">
+              <article class="prose"></article>
+            </div>
+          </section>
+        </div>
+        <section id="problems" class="problems" aria-labelledby="problems-heading" hidden>
+          <div class="problems-header">
+            <h2 id="problems-heading">Problems</h2>
+            <button id="close-problems" type="button" aria-label="Close problems">Close</button>
+          </div>
+          <ul id="problem-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="status-bar">
+      <span id="cursor-position">Ln 1, Col 1</span>
+      <span id="notice" role="status"></span>
+      <span id="line-ending">LF</span>
+      <button id="problems-toggle" type="button" aria-controls="problems" aria-expanded="false">No problems</button>
+    </footer>
+
+    <div id="insert-menu" popover role="menu" aria-label="Insert Markdown"></div>
+
+    <dialog id="save-changes" aria-labelledby="save-changes-title">
+      <form method="dialog">
+        <h2 id="save-changes-title">Save your changes?</h2>
+        <p id="save-changes-message"></p>
+        <div class="dialog-actions">
+          <button value="cancel" autofocus>Cancel</button>
+          <button value="discard">Discard</button>
+          <button value="save" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="preferences-title">
+      <form method="dialog">
+        <h2 id="preferences-title">Editor options</h2>
+        <div class="preference-fields">
+          <label><input id="smart-typing" type="checkbox" checked /> Suggest and pair Markdown syntax as you type</label>
+          <label><input id="wrap-lines" type="checkbox" checked /> Wrap long lines</label>
+        </div>
+        <div class="dialog-actions">
+          <button class="primary">Done</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
