@@ -30,22 +30,22 @@ If you double-clicked a `.md` file and got plain text in Notepad, if you want to
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screens/split-light.png" alt="MarkDownly in Split view, light theme: Markdown source with a toolbar on the left, the rendered document with a callout, a task list and a Mermaid diagram on the right, and a document outline in the sidebar" width="900">
+  <img src="assets/screens/split-light.png" alt="MarkDownly in Split view, light theme: Markdown source with a formatting toolbar on the left, the rendered document with an image, a callout and a coloured Mermaid flowchart on the right, and a document outline in the sidebar" width="900">
 </p>
-<p align="center"><sub>Split view: Markdown on the left, the live preview on the right, the outline in the sidebar.</sub></p>
+<p align="center"><sub>Split view: Markdown on the left, the live preview with images, callouts and diagrams on the right, the outline in the sidebar.</sub></p>
 
 <p align="center">
-  <img src="assets/screens/split-dark.png" alt="MarkDownly in Split view, dark theme, with two Markdown files open as tabs" width="900">
+  <img src="assets/screens/split-dark.png" alt="MarkDownly in Split view, dark theme: a Markdown table, a task list with highlights and a Python code block next to their rendered preview, with two files open as tabs" width="900">
 </p>
-<p align="center"><sub>Dark theme. Each open file has its own tab, edits and undo history.</sub></p>
+<p align="center"><sub>Dark theme: tables, task lists, highlights and syntax-highlighted code. Each open file has its own tab.</sub></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screens/preview-dark.png">
-    <img src="assets/screens/preview-light.png" alt="MarkDownly Preview view showing a rendered Mermaid flowchart, a KaTeX equation and a table" width="900">
+    <img src="assets/screens/preview-light.png" alt="MarkDownly Preview view showing a colour-coded Mermaid flowchart and KaTeX equations with fractions, a square root, an integral and a matrix" width="900">
   </picture>
 </p>
-<p align="center"><sub>Preview view: a Mermaid flowchart, a KaTeX equation and a table, ready to export as PDF.</sub></p>
+<p align="center"><sub>Preview view: a Mermaid flowchart and KaTeX equations, ready to export as PDF.</sub></p>
 
 ## Features
 
