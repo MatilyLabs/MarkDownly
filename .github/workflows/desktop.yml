@@ -158,18 +158,19 @@ jobs:
         shell: bash
 
       # Auto-update: the public key and the feed address are in
-      # tauri.conf.json. Without the private key the build cannot sign update
-      # packages, so they are switched off and no latest.json is produced.
+      # tauri.conf.json. Signed update packages and latest.json are produced
+      # only when the private key exists; local builds never need it.
       - name: Updater settings
         id: updater
         shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then exit 0; fi
-          echo "::warning::No updater key; this build will not offer auto-updates."
-          printf '{"bundle":{"createUpdaterArtifacts":false}}\n' > src-tauri/release-no-updater.json
-          echo "args=--config src-tauri/release-no-updater.json" >> "$GITHUB_OUTPUT"
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::warning::No updater key; this build will not offer auto-updates."
+            exit 0
+          fi
+          echo "args=--config src-tauri/release-updater.json" >> "$GITHUB_OUTPUT"
 
       - name: Build, sign and upload
         uses: tauri-apps/tauri-action@v0
