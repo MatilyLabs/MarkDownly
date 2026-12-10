@@ -1339,9 +1339,7 @@ preview.addEventListener("change", event => {
 });
 
 function jumpToPreviewSource(event: MouseEvent, target: Element) {
-  if (previewDocument !== editor.view.state.doc) return;
-  const currentSelection = window.getSelection();
-  if (currentSelection && !currentSelection.isCollapsed && article.contains(currentSelection.anchorNode)) return;
+  if (mode !== "split" || previewDocument !== editor.view.state.doc) return;
   const mapped = target.closest<HTMLElement>("[data-source-start][data-source-end]");
   if (!mapped || !article.contains(mapped)) return;
   const doc = editor.view.state.doc;
@@ -1380,21 +1378,24 @@ function jumpToPreviewSource(event: MouseEvent, target: Element) {
       }
     }
   }
-  if (mode === "read") setMode("split");
+  event.preventDefault();
   editor.highlightSource(from, to);
 }
+
+preview.addEventListener("dblclick", event => {
+  const clicked = event.target;
+  if (!(clicked instanceof Element) || clicked.closest("input, button, summary")) return;
+  if (clicked.closest("a[href]") && !event.altKey) return;
+  jumpToPreviewSource(event, clicked);
+});
 
 preview.addEventListener("click", event => {
   const clicked = event.target;
   if (!(clicked instanceof Element) || clicked.closest("input, button, summary")) return;
   const link = clicked.closest<HTMLAnchorElement>("a[href]");
-  if (!link || event.altKey) {
-    if (link) event.preventDefault();
-    jumpToPreviewSource(event, clicked);
-    return;
-  }
+  if (!link) return;
   event.preventDefault();
-  if (!previewDocument) return;
+  if (event.altKey || !previewDocument) return;
   const target = link.getAttribute("href") ?? "";
   if (target.startsWith("#")) {
     try {
