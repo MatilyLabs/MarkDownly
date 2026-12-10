@@ -2,7 +2,7 @@ import {
   autocompletion,
   completionKeymap,
 } from '@codemirror/autocomplete';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
 import { markdown, markdownKeymap, markdownLanguage } from '@codemirror/lang-markdown';
 import {
   HighlightStyle,
@@ -14,9 +14,9 @@ import {
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { highlightSelectionMatches, openSearchPanel, searchKeymap } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
-import { EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { EditorView, highlightActiveLineGutter, keymap, lineNumbers, type ViewUpdate } from '@codemirror/view';
 import { classHighlighter, highlightTree, tags } from '@lezer/highlight';
-import { activeFormats, closeFence, insertMarkdown, markdownSuggestions, pairMarkdown, type FormatKind } from './markdown-input';
+import { activeFormats, closeFence, highlightSelection, insertMarkdown, markdownSuggestions, pairMarkdown, type FormatKind, type HighlightColor } from './markdown-input';
 
 export interface Problem {
   line: number;
@@ -26,9 +26,11 @@ export interface Problem {
 }
 
 interface EditorOptions {
-  onChange(): void;
+  onChange(update: ViewUpdate): void;
+  onHistory(canUndo: boolean, canRedo: boolean): void;
   onCursor(line: number, column: number, formats: ReadonlySet<string>): void;
   onAttachImage(): void;
+  onEditLink(): void;
 }
 
 const languages = [
@@ -99,14 +101,15 @@ export function createEditor(parent: HTMLElement, options: EditorOptions) {
     keymap.of([
       { key: 'Mod-b', run: view => insertMarkdown(view, 'bold') },
       { key: 'Mod-i', run: view => insertMarkdown(view, 'italic') },
-      { key: 'Mod-k', run: view => insertMarkdown(view, 'link') },
+      { key: 'Mod-k', run: () => { options.onEditLink(); return true; } },
     ]),
     highlightSelectionMatches(),
     lintGutter(),
     EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor', spellcheck: 'false' }),
     EditorView.updateListener.of(update => {
-      if (update.docChanged) options.onChange();
+      if (update.docChanged) options.onChange(update);
       if (update.docChanged || update.selectionSet) reportCursor(update.state);
+      if (update.transactions.length) reportHistory(update.state);
     }),
   ];
 
@@ -136,6 +139,10 @@ export function createEditor(parent: HTMLElement, options: EditorOptions) {
     options.onCursor(line.number, before.length - surrogatePairs + 1, activeFormats(state));
   }
 
+  function reportHistory(state: EditorState) {
+    options.onHistory(undoDepth(state) > 0, redoDepth(state) > 0);
+  }
+
   return {
     view,
     getText() {
@@ -149,6 +156,10 @@ export function createEditor(parent: HTMLElement, options: EditorOptions) {
       view.focus();
       return insertMarkdown(view, kind);
     },
+    highlight(color: HighlightColor | null) {
+      view.focus();
+      return highlightSelection(view, color);
+    },
     insertImages(paths: string[], position: { from: number; to: number }) {
       const lines = paths.map(path => `![Alt text](${path})`);
       view.dispatch({
@@ -159,9 +170,19 @@ export function createEditor(parent: HTMLElement, options: EditorOptions) {
       });
       view.focus();
     },
-    setText(text: string) {
-      view.setState(newState(text));
+    setText(text: string | EditorState) {
+      view.setState(typeof text === 'string' ? newState(text) : text);
+      const nextSmart = smartEnabled ? smartTypingExtensions : [];
+      const nextWrap = wrapEnabled ? EditorView.lineWrapping : [];
+      view.dispatch({ effects: [smartTyping.reconfigure(nextSmart), wrapping.reconfigure(nextWrap)] });
       reportCursor(view.state);
+      reportHistory(view.state);
+    },
+    undo() {
+      if (undo(view)) view.focus();
+    },
+    redo() {
+      if (redo(view)) view.focus();
     },
     setProblems(problems: Problem[]) {
       const diagnostics = problems.map((problem): Diagnostic => {
@@ -177,6 +198,13 @@ export function createEditor(parent: HTMLElement, options: EditorOptions) {
       const position = editorPosition(view, line, column);
       view.dispatch({ selection: { anchor: position }, effects: EditorView.scrollIntoView(position, { y: 'nearest' }) });
       if (focus) view.focus();
+    },
+    highlightSource(from: number, to: number) {
+      view.dispatch({
+        selection: { anchor: from, head: to },
+        effects: EditorView.scrollIntoView(from, { y: 'center' }),
+      });
+      view.focus();
     },
     setSmartTyping(enabled: boolean) {
       smartEnabled = enabled;

@@ -2,19 +2,19 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "MarkDownly",
   "mainBinaryName": "MarkDownly",
-  "version": "0.2.4",
+  "version": "0.2.13",
   "identifier": "app.mdeditor.viewer",
   "build": {
-    "beforeDevCommand": "npm.cmd run dev",
+    "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "npm.cmd run build",
+    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "MarkDownly - A MD viewer & editor",
+        "title": "MarkDownly - A tiny MD viewer and editor",
         "width": 1370,
         "height": 880,
         "minWidth": 670,
@@ -22,19 +22,38 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: http://md-image.localhost https:; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: md-image: http://md-image.localhost https:; connect-src 'self' ipc: http://ipc.localhost https://api.github.com"
     }
   },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
     "category": "Productivity",
-    "shortDescription": "A MD viewer & editor",
+    "homepage": "https://matily.org",
+    "license": "Apache-2.0",
+    "createUpdaterArtifacts": true,
+    "shortDescription": "A tiny MD viewer and editor",
     "icon": ["icons/icon.ico"],
+    "resources": {
+      "../LICENSE": "licenses/MarkDownly.txt",
+      "../NOTICE": "licenses/NOTICE.txt",
+      "../node_modules/katex/LICENSE": "licenses/KaTeX.txt",
+      "../node_modules/@mermaid-js/tiny/LICENSE": "licenses/Mermaid.txt",
+      "../node_modules/@mermaid-js/tiny/THIRD_PARTY_NOTICES": "licenses/Mermaid-third-party.txt"
+    },
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installerHooks": "windows/file-associations.nsh"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQxQTY4MDdCOTAxNjlENUIKUldSYm5SYVFlNENtUVN0bGUrYXZwMGhOalJUaWhvSCttNnF0cXBPb0VFOGl2Q3ZYWE8ydmNPTE4K",
+      "endpoints": ["https://github.com/MatilyLabs/MarkDownly/releases/latest/download/latest.json"]
     }
   }
 }

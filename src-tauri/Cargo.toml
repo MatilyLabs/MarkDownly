@@ -1,7 +1,10 @@
 [package]
 name = "md-editor-viewer"
-version = "0.2.4"
-description = "A MD viewer & editor"
+version = "0.2.13"
+description = "A tiny MD viewer and editor"
+authors = ["Ripon C. Malo"]
+homepage = "https://matily.org"
+license = "Apache-2.0"
 edition = "2021"
 
 [workspace]
@@ -16,10 +19,20 @@ pulldown-cmark = { version = "0.13", default-features = false, features = ["html
 quick-xml = "0.42"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 tempfile = "3"
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62.2"
 
 [profile.release]
 opt-level = "s"

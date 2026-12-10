@@ -5,3 +5,25 @@
 .env
 .env.*
 *.log
+
+# Local workspace and planning files
+.codex
+.claude
+.clude
+.projectmem
+projectmem
+projectmem.md
+plan/
+plans/
+.plans/
+PLAN.md
+PLANS.md
+/references/
+/.references/
+
+# Private signing material
+*.key
+*.pem
+*.pfx
+*.p12
+*.keystore

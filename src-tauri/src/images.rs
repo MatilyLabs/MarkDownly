@@ -15,6 +15,11 @@ use tauri::{
 
 const MAX_IMAGE_BYTES: u64 = 24 * 1024 * 1024;
 const MAX_PREVIEWS: usize = 512;
+pub(crate) const PREVIEW_ORIGIN: &str = if cfg!(any(windows, target_os = "android")) {
+    "http://md-image.localhost/"
+} else {
+    "md-image://localhost/"
+};
 
 #[derive(Clone, Default)]
 pub(crate) struct PreviewImages(Arc<Mutex<PreviewEntries>>);
@@ -86,7 +91,7 @@ impl PreviewImages {
             entries.oldest.push_back(id.clone());
             entries.paths.insert(id.clone(), path);
         }
-        Ok(format!("http://md-image.localhost/{id}"))
+        Ok(format!("{PREVIEW_ORIGIN}{id}"))
     }
 
     pub(crate) fn response(&self, id: &str) -> http::Response<Vec<u8>> {

@@ -4,21 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
-    <title>MarkDownly - A MD viewer &amp; editor</title>
+    <title>MarkDownly - A tiny MD viewer and editor</title>
   </head>
   <body>
     <header class="toolbar">
       <div class="file-actions" aria-label="File actions">
         <button id="new-file" type="button" title="New (Ctrl+N)">New</button>
         <button id="open-file" type="button" title="Open (Ctrl+O)">Open</button>
+        <button id="reload-file" type="button" title="Reload from disk (Ctrl+R)" disabled>Reload</button>
         <button id="save-file" type="button" title="Save (Ctrl+S)">Save</button>
         <button id="save-as" type="button" title="Save As (Ctrl+Shift+S)">Save As</button>
+        <button id="about-open" type="button" title="About MarkDownly">About</button>
       </div>
       <div id="file-name" class="file-name">Untitled.md</div>
-      <div class="view-actions" role="group" aria-label="Document view">
-        <button id="mode-source" data-mode="source" type="button" aria-pressed="false">Source</button>
+      <div id="view-switcher" class="view-actions" data-mode="split" role="group" aria-label="Document view">
+        <button id="mode-source" data-mode="source" type="button" aria-pressed="false">Code</button>
         <button id="mode-split" data-mode="split" type="button" aria-pressed="true">Split</button>
-        <button id="mode-read" data-mode="read" type="button" aria-pressed="false">Read</button>
+        <button id="mode-read" data-mode="read" type="button" aria-pressed="false">Preview</button>
       </div>
       <div class="window-actions">
         <button id="theme-toggle" class="icon-button" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
@@ -27,8 +29,12 @@
         </button>
       </div>
     </header>
+    <div class="document-tabbar">
+      <div id="document-tabs" class="document-tabs" role="tablist" aria-label="Open documents"></div>
+      <button id="new-tab" type="button" aria-label="New document tab" title="New document tab (Ctrl+N)">+</button>
+    </div>
 
-    <main class="workspace" data-mode="split">
+    <main id="document-panel" class="workspace" data-mode="split">
       <nav class="outline-pane" aria-label="Document outline">
         <div class="pane-bar outline-bar">
           <h2 class="pane-heading" id="outline-heading">Outline</h2>
@@ -56,6 +62,14 @@
               </div>
             </div>
             <div class="formatting-bar" id="formatting-bar" role="toolbar" aria-label="Markdown formatting">
+              <div class="format-group" role="group" aria-label="Edit history">
+                <button id="undo-edit" type="button" class="format-control" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.8 3.2 2.5 6.4l3.3 3.1M2.5 6.4h7.6a3 3 0 0 1 0 6H8.7"/></svg>
+                </button>
+                <button id="redo-edit" type="button" class="format-control" aria-label="Redo" title="Redo (Ctrl+Y)" disabled>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.2 3.2 3.3 3.2-3.3 3.1m3.3-3.1H5.9a3 3 0 0 0 0 6h1.4"/></svg>
+                </button>
+              </div>
               <div class="format-group" role="group" aria-label="Headings">
                 <button type="button" class="format-control heading-control" data-format="heading" aria-label="Heading 1" aria-pressed="false" title="Heading 1">H<sub>1</sub></button>
                 <button type="button" class="format-control heading-control" data-format="heading-2" aria-label="Heading 2" aria-pressed="false" title="Heading 2">H<sub>2</sub></button>
@@ -64,7 +78,15 @@
               <div class="format-group" role="group" aria-label="Text formatting">
                 <button type="button" class="format-control format-bold" data-format="bold" aria-label="Bold" aria-pressed="false" title="Bold (Ctrl+B)">B</button>
                 <button type="button" class="format-control format-italic" data-format="italic" aria-label="Italic" aria-pressed="false" title="Italic (Ctrl+I)">I</button>
+                <button type="button" class="format-control format-underline" data-format="underline" aria-label="Underline" aria-pressed="false" title="Underline">U</button>
                 <button type="button" class="format-control format-strike" data-format="strike" aria-label="Strikethrough" aria-pressed="false" title="Strikethrough">S</button>
+              </div>
+              <div class="format-group" role="group" aria-label="Position and highlight">
+                <button type="button" class="format-control format-position" data-format="superscript" aria-label="Superscript" aria-pressed="false" title="Superscript">X<sup>2</sup></button>
+                <button type="button" class="format-control format-position" data-format="subscript" aria-label="Subscript" aria-pressed="false" title="Subscript">X<sub>2</sub></button>
+                <button id="highlight-open" type="button" class="format-control highlight-control" popovertarget="highlight-menu" aria-label="Highlight color" aria-haspopup="menu" title="Highlight color">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6.7 9-2-2 4.6-4.6a1 1 0 0 1 1.5 0l1.1 1.1a1 1 0 0 1 0 1.5L7.3 9.6m-.6-.6-1.2 2.2-2.8.9.9-2.8 2.2-1.2M8.6 3.2l2.7 2.7"/></svg>
+                </button>
               </div>
               <div class="format-group" role="group" aria-label="Lists and quotes">
                 <button type="button" class="format-control" data-format="bullet" aria-label="Bulleted list" aria-pressed="false" title="Bulleted list">
@@ -98,7 +120,10 @@
             <div id="editor"></div>
           </section>
           <section class="preview-pane" aria-labelledby="preview-heading">
-            <div class="pane-bar"><h2 class="pane-heading" id="preview-heading">Preview</h2></div>
+            <div class="pane-bar">
+              <h2 class="pane-heading" id="preview-heading" title="Click preview text to locate its Markdown source">Preview</h2>
+              <button id="export-pdf" type="button" title="Export Preview as PDF (Ctrl+P)">Export PDF</button>
+            </div>
             <div id="preview" tabindex="0" aria-label="Rendered Markdown">
               <article class="prose"></article>
             </div>
@@ -122,6 +147,28 @@
     </footer>
 
     <div id="insert-menu" popover role="menu" aria-label="Insert Markdown"></div>
+    <div id="highlight-menu" popover role="menu" aria-label="Highlight color"></div>
+
+    <dialog id="media-editor" aria-labelledby="media-title">
+      <form>
+        <h2 id="media-title"></h2>
+        <label><span id="media-label-caption">Text</span><input id="media-label" type="text" /></label>
+        <label>Location <input id="media-url" type="text" required spellcheck="false" /></label>
+        <button id="media-browse" type="button" hidden>Choose local image…</button>
+        <label>Title <input id="media-link-title" type="text" /></label>
+        <div id="media-dimensions" hidden>
+          <label>Width <input id="media-width" type="text" pattern="[1-9][0-9]{0,4}%?" placeholder="Auto" /></label>
+          <label>Height <input id="media-height" type="text" pattern="[1-9][0-9]{0,4}%?" placeholder="Auto" /></label>
+        </div>
+        <img id="media-preview" alt="Image preview" hidden />
+        <p id="media-error" role="status" hidden></p>
+        <div class="dialog-actions">
+          <button id="media-remove" type="button" hidden>Remove link</button>
+          <button id="media-cancel" type="button">Cancel</button>
+          <button id="media-apply" class="primary" type="submit">Insert</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="save-changes" aria-labelledby="save-changes-title">
       <form method="dialog">
@@ -143,6 +190,60 @@
         </div>
         <div class="dialog-actions">
           <button class="primary">Done</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <header class="about-heading">
+        <img id="about-icon" width="58" height="58" alt="" />
+        <div>
+          <h2 id="about-title">MarkDownly</h2>
+          <p>A tiny MD viewer and editor</p>
+          <p id="about-version" class="about-version"></p>
+        </div>
+      </header>
+      <p class="about-credit">Developed by Ripon C. Malo <span aria-hidden="true">·</span> Matily.org</p>
+      <section class="about-section" aria-label="Software updates">
+        <p id="update-status" role="status">Check for a new release.</p>
+        <pre id="update-notes" hidden></pre>
+        <div class="about-actions">
+          <button id="check-update" type="button">Check for updates</button>
+          <button id="install-update" class="primary" type="button" hidden>Install and restart</button>
+          <a id="about-releases">What’s new</a>
+        </div>
+      </section>
+      <section class="about-section about-actions" aria-label="Community">
+        <a id="about-stars">Star on GitHub</a>
+        <a id="about-bug">Report a bug</a>
+        <a id="about-feature">Request a feature</a>
+      </section>
+      <section id="about-defaults" class="about-section" aria-label="Markdown file associations" hidden>
+        <button id="default-apps" type="button" hidden>Make MarkDownly default</button>
+        <p id="default-apps-mac" hidden>In Finder, select a Markdown file and choose Get Info. Under Open with, select MarkDownly and click Change All.</p>
+      </section>
+      <details class="about-section">
+        <summary>Apache License 2.0</summary>
+        <pre id="about-license"></pre>
+      </details>
+      <form class="dialog-actions" method="dialog">
+        <button id="about-close" class="primary">Done</button>
+      </form>
+    </dialog>
+    <dialog id="save-conflict" aria-labelledby="save-conflict-title">
+      <form method="dialog">
+        <h2 id="save-conflict-title">File changed on disk</h2>
+        <p id="save-conflict-message"></p>
+        <details id="conflict-compare">
+          <summary>Compare versions</summary>
+          <div class="conflict-versions">
+            <label>On disk<textarea id="conflict-disk" readonly spellcheck="false"></textarea></label>
+            <label>In editor<textarea id="conflict-draft" readonly spellcheck="false"></textarea></label>
+          </div>
+        </details>
+        <div class="dialog-actions">
+          <button value="cancel" autofocus>Cancel</button>
+          <button value="copy">Save a Copy</button>
+          <button value="overwrite">Overwrite</button>
         </div>
       </form>
     </dialog>

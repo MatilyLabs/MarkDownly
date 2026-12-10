@@ -1,7 +1,13 @@
 {
   "name": "md-editor-viewer",
-  "version": "0.2.4",
-  "description": "A MD viewer & editor",
+  "version": "0.2.13",
+  "description": "A tiny MD viewer and editor",
+  "author": {
+    "name": "Ripon C. Malo",
+    "url": "https://matily.org"
+  },
+  "homepage": "https://matily.org",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +15,8 @@
     "check": "tsc --noEmit",
     "build": "npm run check && vite build",
     "desktop": "tauri dev",
-    "package": "tauri build"
+    "package": "tauri build",
+    "release:manifest": "node scripts/windows-update-manifest.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6",
@@ -24,9 +31,13 @@
     "@codemirror/state": "^6",
     "@codemirror/view": "^6",
     "@lezer/highlight": "^1",
+    "@mermaid-js/tiny": "^12.4.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2",
-    "@tauri-apps/plugin-opener": "^2.7.3"
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "katex": "^0.19.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

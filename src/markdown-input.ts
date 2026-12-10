@@ -8,6 +8,7 @@ export const fenceLanguages = [
   ['Bash', 'bash'],
   ['JavaScript', 'javascript'],
   ['JSON', 'json'],
+  ['Mermaid', 'mermaid'],
   ['Python', 'python'],
   ['Rust', 'rust'],
   ['TypeScript', 'typescript'],
@@ -17,7 +18,10 @@ export const insertItems = [
   ['heading', 'Heading', '#'],
   ['bold', 'Bold', 'Ctrl+B'],
   ['italic', 'Italic', 'Ctrl+I'],
+  ['underline', 'Underline', ''],
   ['strike', 'Strikethrough', '~~'],
+  ['superscript', 'Superscript', ''],
+  ['subscript', 'Subscript', ''],
   ['link', 'Link', 'Ctrl+K'],
   ['image', 'Image link', '!['],
   ['attach', 'Attach image', ''],
@@ -36,6 +40,10 @@ export type FormatKind = Exclude<InsertKind, 'attach'> | 'heading-2' | 'heading-
 
 const pairs = { bold: '**', italic: '*', strike: '~~', inline: '`' } as const;
 type PairKind = keyof typeof pairs;
+const inlineTags = { underline: 'u', superscript: 'sup', subscript: 'sub' } as const;
+type InlineTag = typeof inlineTags[keyof typeof inlineTags] | 'mark';
+export const highlightColors = ['yellow', 'green', 'blue', 'pink'] as const;
+export type HighlightColor = typeof highlightColors[number];
 const inlineNodes = {
   bold: ['StrongEmphasis', 'EmphasisMark'],
   italic: ['Emphasis', 'EmphasisMark'],
@@ -103,6 +111,67 @@ function toggleInline(view: EditorView, kind: PairKind) {
   return true;
 }
 
+function enclosingTag(state: EditorState, tag: InlineTag) {
+  const { from, to } = state.selection.main;
+  const line = state.doc.lineAt(from);
+  if (to > line.to) return null;
+  const tokens = new RegExp(`<(/?)${tag}(?:\\s+data-highlight="([a-z]+)")?\\s*>`, 'gi');
+  const open = [];
+  for (const match of line.text.matchAll(tokens)) {
+    const start = line.from + match.index!;
+    if (!match[1]) {
+      if (start > from) break;
+      open.push({ start, end: start + match[0].length, color: match[2] ?? 'yellow' });
+      continue;
+    }
+    const opening = open.pop();
+    const end = start + match[0].length;
+    if (opening && (opening.end <= from && to <= start || from === opening.start && to === end)) {
+      return { opening, closing: { start, end } };
+    }
+  }
+  return null;
+}
+
+function toggleHtml(view: EditorView, tag: InlineTag, color?: HighlightColor | null): boolean {
+  const { state } = view;
+  const { from, to } = state.selection.main;
+  if (insideCode(state, state.doc.lineAt(from).number, from)) return false;
+  const startTag = color ? `<mark data-highlight="${color}">` : `<${tag}>`;
+  const endTag = `</${tag}>`;
+  const sameTag = enclosingTag(state, tag);
+  const oppositeTag = tag === 'sub' ? 'sup' : tag === 'sup' ? 'sub' : null;
+  const existing = sameTag ?? (oppositeTag ? enclosingTag(state, oppositeTag) : null);
+  if (existing) {
+    const { opening, closing } = existing;
+    const text = state.sliceDoc(opening.end, closing.start);
+    const selectedFrom = Math.max(0, from - opening.end);
+    const selectedTo = Math.min(text.length, to - opening.end);
+    const replaceTag = !sameTag || (tag === 'mark' && color && color !== opening.color);
+    const prefix = replaceTag ? startTag : '';
+    const suffix = replaceTag ? endTag : '';
+    replace(view, opening.start, closing.end, prefix + text + suffix,
+      prefix.length + selectedFrom, prefix.length + selectedTo);
+  } else if (color !== null) {
+    const text = state.sliceDoc(from, to);
+    if (text.includes('\n')) {
+      for (let number = state.doc.lineAt(from).number + 1; number <= state.doc.lineAt(to - 1).number; number++) {
+        const line = state.doc.line(number);
+        if (insideCode(state, number, line.from)) return false;
+      }
+      const wrapped = text.split('\n').map(line => line.trim() ? startTag + line + endTag : line).join('\n');
+      replace(view, from, to, wrapped, 0, wrapped.length);
+    } else {
+      replace(view, from, to, startTag + text + endTag, startTag.length, startTag.length + text.length);
+    }
+  }
+  return true;
+}
+
+export function highlightSelection(view: EditorView, color: HighlightColor | null) {
+  return toggleHtml(view, 'mark', color);
+}
+
 function blockMarker(line: Line) {
   const indent = /^ {0,3}/.exec(line.text)?.[0].length ?? 0;
   const start = line.text.slice(indent);
@@ -154,6 +223,11 @@ export function activeFormats(state: EditorState) {
   }
   for (const kind of Object.keys(inlineNodes) as PairKind[]) {
     if (inlineMarkers(state, kind)) active.add(kind);
+  }
+  if (first.length <= 4096 && first.text.includes('<')) {
+    for (const [kind, tag] of Object.entries(inlineTags)) {
+      if (enclosingTag(state, tag)) active.add(kind);
+    }
   }
   return active;
 }
@@ -243,6 +317,7 @@ export function insertMarkdown(view: EditorView, kind: FormatKind): boolean {
   const range = view.state.selection.main;
   const line = view.state.doc.lineAt(range.from);
   if (kind in pairs) return toggleInline(view, kind as PairKind);
+  if (kind in inlineTags) return toggleHtml(view, inlineTags[kind as keyof typeof inlineTags]);
   if (insideCode(view.state, line.number, range.from)) return false;
   if (kind in blockPrefixes) {
     return toggleBlock(view, kind as BlockKind);

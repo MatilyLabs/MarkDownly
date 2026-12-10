@@ -1,0 +1,18 @@
+{
+  "build": {
+    "beforeDevCommand": "npm.cmd run dev",
+    "beforeBuildCommand": "npm.cmd run build"
+  },
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "sidebarImage": "windows/installer-sidebar.bmp",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    },
+    "resources": {
+      "icons/markdown.ico": "icons/markdown.ico"
+    }
+  }
+}
