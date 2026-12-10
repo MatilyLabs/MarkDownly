@@ -1,0 +1,214 @@
+name: Desktop builds
+
+# Push a version tag (git tag v0.2.14 && git push origin v0.2.14) to build,
+# sign and upload installers to a DRAFT release. Check the draft on GitHub,
+# then press "Publish release". Run the workflow by hand to build without
+# releasing (installers are attached to the run as artifacts).
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the app version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match version $version in src-tauri/tauri.conf.json."
+            exit 1
+          fi
+      - name: Create the draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          id=$(gh api "repos/$GH_REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          if [ -z "$id" ]; then
+            python3 .github/scripts/finalize_release.py --notes "$TAG" > notes.md
+            # Take the id from the create call: a new draft can take a while
+            # to appear in the release list.
+            id=$(gh api -X POST "repos/$GH_REPO/releases" -f tag_name="$TAG" -f name="MarkDownly $TAG" \
+              -F draft=true -F body=@notes.md --jq .id)
+          fi
+          if [ -z "$id" ]; then
+            echo "::error::Could not create or find the draft release for $TAG."
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: release
+    # Tag builds wait for the draft release; manual runs build without one.
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux system packages
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libgtk-3-dev \
+            libdbus-1-dev pkg-config
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # macOS: Developer ID signing and Apple notarization by the bundler.
+      # Values are forwarded only when the secrets exist (an empty
+      # APPLE_CERTIFICATE would make the bundler fail instead of skipping).
+      # The certificate may be stored under either pair of secret names.
+      - name: Apple signing and notarization settings
+        id: macsign
+        if: startsWith(matrix.os, 'macos')
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE || secrets.APPLE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD || secrets.APPLE_P12_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "::warning::No Apple signing secrets; the Mac build will not be signed or notarized."
+            exit 0
+          fi
+          cert=$(printf '%s' "$APPLE_CERTIFICATE" | tr -d ' \r\n')
+          echo "::add-mask::$cert"
+          echo "APPLE_CERTIFICATE=$cert" >> "$GITHUB_ENV"
+          for v in APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            printf '%s=%s\n' "$v" "$(printf '%s' "${!v}" | tr -d '\r\n')" >> "$GITHUB_ENV"
+          done
+          # Without these secrets the ad-hoc signature from
+          # tauri.macos.conf.json is kept, so the app still starts on
+          # Apple Silicon (with a Gatekeeper warning).
+          echo "args=--config src-tauri/release-signing-macos.json" >> "$GITHUB_OUTPUT"
+
+      # Windows: Azure Trusted Signing. The account and profile names come
+      # from repository variables; local builds stay unsigned.
+      - name: Windows signing settings
+        id: winsign
+        if: startsWith(matrix.os, 'windows')
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          if [ -z "$AZURE_CLIENT_ID" ] || [ -z "$ACCOUNT" ] || [ -z "$PROFILE" ]; then
+            echo "::warning::No Azure signing settings; the Windows installer will not be signed."
+            exit 0
+          fi
+          endpoint="${ENDPOINT:-https://eus.codesigning.azure.net}"
+          printf '{"bundle":{"windows":{"signCommand":"trusted-signing-cli -e %s -a %s -c %s -d MarkDownly %%1"}}}\n' \
+            "$endpoint" "$ACCOUNT" "$PROFILE" > src-tauri/release-signing-windows.json
+          cat src-tauri/release-signing-windows.json
+          echo "args=--config src-tauri/release-signing-windows.json" >> "$GITHUB_OUTPUT"
+
+      - name: Install the Windows signing tool
+        if: steps.winsign.outputs.args != ''
+        run: cargo install trusted-signing-cli --locked
+        shell: bash
+
+      # Auto-update: the public key and the feed address are in
+      # tauri.conf.json. Without the private key the build cannot sign update
+      # packages, so they are switched off and no latest.json is produced.
+      - name: Updater settings
+        id: updater
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then exit 0; fi
+          echo "::warning::No updater key; this build will not offer auto-updates."
+          printf '{"bundle":{"createUpdaterArtifacts":false}}\n' > src-tauri/release-no-updater.json
+          echo "args=--config src-tauri/release-no-updater.json" >> "$GITHUB_OUTPUT"
+
+      - name: Build, sign and upload
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Linux AppImage: linuxdeploy's old strip cannot read newer binaries
+          # and stops the build; skip stripping.
+          NO_STRIP: ${{ startsWith(matrix.os, 'ubuntu') && 'true' || '' }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        with:
+          tauriScript: npx tauri
+          releaseId: ${{ needs.release.outputs.id }}
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} ${{ startsWith(matrix.os, 'ubuntu') && '--verbose' || '' }} ${{ steps.macsign.outputs.args }} ${{ steps.winsign.outputs.args }} ${{ steps.updater.outputs.args }}
+
+      - name: Attach installers to the run (manual runs)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: markdownly-${{ matrix.target }}
+          path: |
+            src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+            src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+          if-no-files-found: warn
+
+  # After every platform uploaded: give the installers stable names, move
+  # auto-update packages out of the way and fix latest.json.
+  finalize:
+    needs: [release, build]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tidy release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 .github/scripts/finalize_release.py "${{ github.ref_name }}" "${{ needs.release.outputs.id }}"

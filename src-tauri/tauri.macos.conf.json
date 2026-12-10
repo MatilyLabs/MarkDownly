@@ -3,6 +3,8 @@
     "targets": ["app", "dmg"],
     "icon": ["icons/icon.icns", "icons/icon.png"],
     "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": false,
       "files": {
         "Resources/markdown.icns": "icons/markdown.icns"
       }
