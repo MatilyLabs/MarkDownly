@@ -1,12 +1,34 @@
 {
   "bundle": {
-    "targets": ["app", "dmg"],
-    "icon": ["icons/icon.icns", "icons/icon.png"],
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/icon.icns",
+      "icons/icon.png"
+    ],
     "macOS": {
       "signingIdentity": "-",
       "hardenedRuntime": false,
       "files": {
         "Resources/markdown.icns": "icons/markdown.icns"
+      },
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "macos/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 170
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 170
+        }
       }
     }
   }

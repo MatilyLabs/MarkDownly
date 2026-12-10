@@ -8,7 +8,8 @@
       "nsis": {
         "sidebarImage": "windows/installer-sidebar.bmp",
         "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico"
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "windows/installer-header.bmp"
       }
     },
     "resources": {

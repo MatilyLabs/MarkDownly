@@ -33,6 +33,8 @@
     "license": "Apache-2.0",
     "createUpdaterArtifacts": true,
     "shortDescription": "A tiny MD viewer and editor",
+    "longDescription": "MarkDownly is a lightweight desktop Markdown editor and viewer. Open .md files, edit them with a live side-by-side preview, and export the rendered document to PDF.",
+    "publisher": "Matily",
     "icon": ["icons/icon.ico"],
     "resources": {
       "../LICENSE": "licenses/MarkDownly.txt",
