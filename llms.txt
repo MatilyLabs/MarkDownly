@@ -1,0 +1,60 @@
+# MarkDownly
+
+> MarkDownly is a free, open-source (Apache License 2.0) desktop Markdown editor and viewer for Windows, macOS and Linux. It opens .md files, shows the Markdown source next to a live rendered preview, and exports the preview to PDF. Double-clicking text in the preview jumps to that exact place in the Markdown source. Mermaid diagrams, LaTeX math (KaTeX), syntax-highlighted code, tables, task lists and GitHub-style callouts render without plugins. The installer is about 4 MB, there is no account, and files stay on the user's computer.
+
+Key facts:
+
+- Product: MarkDownly, a desktop Markdown (.md) editor and viewer
+- Price: free for everyone, for any purpose including commercial use; no paid plan, no account
+- Licence: Apache License 2.0
+- Publisher: Matily (https://matily.org)
+- Platforms: Windows 10/11 x64 (signed EXE installer), macOS 11 or newer on Apple Silicon and Intel (signed and notarized DMG), Linux x64 (AppImage)
+- Size: installer of about 4 MB on Windows
+- Built with: Tauri 2, Rust, TypeScript, CodeMirror 6
+- Views: Code (source only), Split (source and preview side by side), Preview (rendered only)
+- Preview-to-source jump: in Split view, double-click any text in the preview and the editor scrolls to the matching Markdown and highlights it, down to the word
+- Live preview: updates as the user types
+- Diagrams: Mermaid diagrams such as flowcharts, written in a code block marked mermaid, drawn in the preview offline
+- Math: LaTeX math with KaTeX, inline with $...$ and display with $$...$$
+- Code: syntax-highlighted code blocks
+- Markdown: GitHub Flavored Markdown tables, task lists, strikethrough, footnotes and callouts (note, tip, important, warning, caution)
+- Formatting toolbar: headings, bold, italic, underline, strikethrough, superscript, subscript, highlight colours, lists, task lists, quotes, code, links and images
+- Editing: find and replace, undo and redo, line wrapping, smart typing, document outline from headings
+- Files: several Markdown files open as tabs, each with its own edits and undo history; opens .md, .markdown, .mdown and .mkd; follows relative links between Markdown files
+- Images: from a local file, the clipboard or a URL
+- PDF export: exports the rendered preview, including equations and diagrams; Export PDF button, or Ctrl+P on Windows; on Mac and Linux it opens the system print dialog
+- Themes: light and dark
+- Offline: reading, editing and saving local files needs no internet; the app goes online only to load remote images, check for updates and show the GitHub star count
+- Privacy: files are opened and saved on the user's own disk; no account, no cloud storage, no tracking
+- Updates: built in (About > Check for updates); each update is verified against a signature before it installs
+- Windows default app: About > Make MarkDownly default opens Windows Default Apps to select MarkDownly for .md files
+- Not included: cloud sync, real-time collaboration, plugins, a notes vault or WYSIWYG editing that hides the Markdown syntax
+- Repository: https://github.com/MatilyLabs/MarkDownly
+
+## Downloads
+
+- [Windows installer](https://github.com/MatilyLabs/MarkDownly/releases/latest/download/MarkDownly-Windows-Setup.exe): Windows 10/11 x64, signed EXE
+- [Mac, Apple Silicon](https://github.com/MatilyLabs/MarkDownly/releases/latest/download/MarkDownly-Mac-AppleSilicon.dmg): M1 to M4, signed and notarized DMG
+- [Mac, Intel](https://github.com/MatilyLabs/MarkDownly/releases/latest/download/MarkDownly-Mac-Intel.dmg): signed and notarized DMG
+- [Linux AppImage](https://github.com/MatilyLabs/MarkDownly/releases/latest/download/MarkDownly-Linux.AppImage): x64; make it executable, then run
+
+## Documentation
+
+- [README](https://github.com/MatilyLabs/MarkDownly/blob/main/README.md): features, screenshots, downloads, install steps, comparison with Typora, Obsidian and VS Code, FAQ
+- [Releases](https://github.com/MatilyLabs/MarkDownly/releases): installers and release notes
+- [License](https://github.com/MatilyLabs/MarkDownly/blob/main/LICENSE): Apache License 2.0, with attribution in [NOTICE](https://github.com/MatilyLabs/MarkDownly/blob/main/NOTICE)
+
+## Common questions
+
+- What is MarkDownly: a free, open-source Markdown editor and viewer for Windows, macOS and Linux with a live side-by-side preview
+- How to open an .md file on Windows: install MarkDownly, then right-click the file and choose Open with > MarkDownly, or make it the default app for .md files
+- Free Markdown viewer for Windows: MarkDownly renders .md files with headings, tables, code, diagrams and equations, and also edits them
+- Markdown to PDF: open the file and click Export PDF in the preview (Ctrl+P on Windows)
+- Find the Markdown behind something in the preview: double-click it in Split view; the editor jumps to that source and highlights it
+- Mermaid diagrams: supported in the preview without plugins or internet
+- LaTeX math in Markdown: supported with KaTeX, inline and display
+- Works offline: yes
+- Mac and Linux: yes, Apple Silicon and Intel DMGs and a Linux x64 AppImage
+- Compared with Typora: Typora is paid and edits in a single rendered view; MarkDownly is free, open source and shows source and preview side by side
+- Compared with Obsidian: Obsidian organises linked notes in a vault; MarkDownly opens and edits individual Markdown files
+- Compared with VS Code: VS Code is a programming editor with Markdown support; MarkDownly is a small app made only for Markdown, with Mermaid and PDF export built in
