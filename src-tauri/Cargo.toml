@@ -1,6 +1,6 @@
 [package]
 name = "md-editor-viewer"
-version = "0.2.13"
+version = "0.2.14"
 description = "A tiny MD viewer and editor"
 authors = ["Ripon C. Malo"]
 homepage = "https://matily.org"
