@@ -23,7 +23,7 @@
 
 # MarkDownly: free Markdown editor and viewer for Windows, Mac and Linux
 
-**MarkDownly is a free, open-source desktop app that opens, edits and previews Markdown (`.md`) files.** You write Markdown on the left and read the formatted document on the right. Code blocks, Mermaid diagrams, LaTeX equations, tables and task lists are rendered without plugins, and the preview exports to PDF. The installer is about 4 MB, there is no account, and your files stay on your computer.
+**MarkDownly is a free, open-source desktop app that opens, edits and previews Markdown (`.md`) files.** You write Markdown on the left and read the formatted document on the right. **Double-click any word in the preview and MarkDownly jumps to that exact spot in the Markdown source and highlights it.** Code blocks, Mermaid diagrams, LaTeX equations, tables and task lists are rendered without plugins, and the preview exports to PDF. The installer is about 4 MB, there is no account, and your files stay on your computer.
 
 If you double-clicked a `.md` file and got plain text in Notepad, if you want to **read a README the way GitHub shows it**, or if you need to **turn Markdown into a PDF**, MarkDownly is for you.
 
@@ -47,12 +47,22 @@ If you double-clicked a `.md` file and got plain text in Notepad, if you want to
 </p>
 <p align="center"><sub>Preview view: a Mermaid flowchart and KaTeX equations, ready to export as PDF.</sub></p>
 
+## Double-click the preview to find the Markdown
+
+In a long document, the hard part is finding the line you want to change. In MarkDownly you do not search for it:
+
+1. Open the file in **Split** view.
+2. **Double-click a word, a sentence or a line of code in the preview.**
+3. The editor scrolls to the matching place in the Markdown source and highlights it, ready for you to type.
+
+It works on paragraphs, headings, lists, tables and code blocks, so you can read the formatted document and fix a typo the moment you see it.
+
 ## Features
 
 **Read and write**
 - Three views: **Code**, **Split** (source and preview side by side) and **Preview**
 - Live preview that updates as you type
-- In Split view, double-click text in the preview to jump to its Markdown source
+- **Preview-to-source jump:** in Split view, double-click any text in the preview and the editor goes straight to that Markdown and highlights it
 - Formatting toolbar for headings, bold, italic, lists, task lists, quotes, code, links and images
 - Find and replace, undo and redo, line wrapping and smart typing
 - Document outline built from your headings
@@ -129,6 +139,9 @@ Install MarkDownly, then right-click the `.md` file in Explorer and choose **Ope
 
 ### What is the best free Markdown viewer for Windows?
 If you want to read `.md` files the way they are meant to look, with headings, tables, code, diagrams and equations, MarkDownly does that for free in a 4 MB installer. It also edits the file, so you do not need a second app.
+
+### How do I find the Markdown for something I see in the preview?
+In Split view, double-click the text in the preview. MarkDownly scrolls the editor to the matching Markdown and highlights it, down to the word you clicked. You do not need to search or scroll by hand.
 
 ### How do I convert Markdown to PDF?
 Open the Markdown file in MarkDownly and click **Export PDF** in the preview. On Windows you can also press **Ctrl+P** and choose where to save the file. On Mac and Linux, MarkDownly opens the system print dialog, where you can save as PDF. The PDF contains the rendered document, including equations and diagrams.
