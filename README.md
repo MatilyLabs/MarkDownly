@@ -27,6 +27,16 @@
 
 If you double-clicked a `.md` file and got plain text in Notepad, if you want to **read a README the way GitHub shows it**, or if you need to **turn Markdown into a PDF**, MarkDownly is for you.
 
+## Watch MarkDownly in 36 seconds
+
+<p align="center">
+  <a href="assets/promo/markdownly-promo.mp4">
+    <img src="assets/promo/poster.png" alt="Watch the MarkDownly video: a free Markdown editor and viewer with live preview, Mermaid diagrams, LaTeX math and PDF export" width="860">
+  </a>
+</p>
+
+<p align="center"><a href="assets/promo/markdownly-promo.mp4"><b>Play the video</b></a>: double-click the preview to jump to the Markdown source, type with a live preview, draw Mermaid diagrams, write LaTeX math, switch to dark theme and export a PDF.</p>
+
 ## Screenshots
 
 <p align="center">
